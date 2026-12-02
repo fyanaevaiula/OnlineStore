@@ -155,11 +155,11 @@ fastapi_ecommerce/
 └── requirements.txt                 # Необходимые зависимости
 ```
 
-## Запуск с использованием Docker и Nginx
+## Запуск с использованием Docker
 
 Проект полностью контейнеризирован. В корне проекта находятся:
 - **`Dockerfile`** — для режима разработки (используется `uvicorn`).
-- **`docker-compose.yml`** — поднимает контейнер с приложением (без Nginx) и базу данных. Порт 8000 пробрасывается на хост.
+- **`docker-compose.yml`** — поднимает контейнер с приложением и базу данных. Порт 8000 пробрасывается на хост.
 
 ### Команды для запуска
 
@@ -173,11 +173,11 @@ docker compose -f docker-compose.yml up -d
 docker compose exec web alembic upgrade head
 ```
 
-## Установка и запуск без Docker и Nginx
+## Установка и запуск без Docker
 
 1. Клонируйте репозиторий:
    ```bash
-   git clone https://github.com/...
+   git clone https://github.com/
    cd fastapi_ecommerce
    ```
 2. Создайте и активируйте виртуальное окружение:
