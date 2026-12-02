@@ -1,0 +1,13 @@
+line-length = 88
+target-version = "py310"
+
+[lint]
+# Игнорируем F821 для forward references в SQLAlchemy relationships
+# E501 - длинные строки (line-length = 88)
+# B008 - Depends() в аргументах функций (стандартный паттерн FastAPI)
+# BLE001 - catch all exception (допустимо в production коде)
+# PLW - предупреждения pylint (не критично)
+ignore = ["F821", "E501", "B008", "BLE001", "PLW1508", "PLW0602", "F841"]
+
+[lint.per-file-ignores]
+"app/migrations/versions/*.py" = ["E501", "F811"]
