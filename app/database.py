@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import DeclarativeBase
 
 # Строка подключения для SQLite (async)
-DATABASE_URL = "sqlite+aiosqlite:///ecommerce.db"
+DATABASE_URL = "sqlite+aiosqlite:///data/ecommerce.db"
 
 # Создаём асинхронный Engine
 engine = create_async_engine(DATABASE_URL, echo=True)

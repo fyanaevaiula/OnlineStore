@@ -11,6 +11,7 @@ from app.cache import get_cached, set_cached
 from app.config import CACHE_TTL
 from app.db_depends import get_async_db
 from app.email_service import send_order_confirmation_email
+from app.stock_sync import publish_stock_update
 from app.models.cart_items import CartItem as CartItemModel
 from app.models.orders import Order as OrderModel
 from app.models.orders import OrderItem as OrderItemModel
@@ -199,7 +200,11 @@ async def checkout_order(
             )
             order.items.append(order_item)
 
+            old_stock = product.stock
             product.stock -= cart_item.quantity
+            publish_stock_update(
+                cart_item.product_id, old_stock, product.stock
+            )
 
         order.total_amount = total_amount
         db.add(order)
@@ -253,7 +258,9 @@ async def delete_order(
 
     for item in order.items:
         product = item.product
+        old_stock = product.stock
         product.stock += item.quantity
+        publish_stock_update(item.product_id, old_stock, product.stock)
 
     await db.delete(order)
     await db.commit()

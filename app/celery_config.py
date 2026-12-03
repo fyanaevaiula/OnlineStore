@@ -1,11 +1,11 @@
 from celery import Celery
 
-from app.config import REDIS_URL
+from app.config import REDIS_URL, STOCK_SYNC_INTERVAL
 
 celery_app = Celery(
     "email_tasks",
-    broker="redis://redis:6379/0",
-    backend="redis://redis:6379/0",
+    broker=REDIS_URL,
+    backend=REDIS_URL,
 )
 
 celery_app.conf.update(
@@ -17,4 +17,10 @@ celery_app.conf.update(
     task_track_started=True,
     worker_prefetch_multiplier=1,
     task_acks_late=True,
+    beat_schedule={
+        "periodic-stock-sync": {
+            "task": "app.stock_sync.periodic_stock_sync",
+            "schedule": STOCK_SYNC_INTERVAL,
+        },
+    },
 )

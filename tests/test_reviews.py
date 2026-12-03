@@ -112,13 +112,14 @@ class TestCreateReview:
         )
         assert response.status_code == 400
 
-    async def test_create_review_grade_boundary(self, client, test_product, buyer_user):
+    async def test_create_review_grade_boundary(self, client, test_product, buyer_user, buyer_user2):
         """Граничные значения оценки."""
-        for grade in [1, 5]:
+        # Один отзыв — один user+product, поэтому используем разных пользователей
+        for grade, user in [(1, buyer_user), (5, buyer_user2)]:
             response = await client.post(
                 "/reviews/",
                 json={"product_id": test_product.id, "grade": grade},
-                headers=auth_header(buyer_user["token"]),
+                headers=auth_header(user["token"]),
             )
             assert response.status_code == 201, f"Grade {grade} should be valid"
 

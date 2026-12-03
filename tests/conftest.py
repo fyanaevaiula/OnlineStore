@@ -102,9 +102,18 @@ async def client() -> AsyncClient:
 
     app.dependency_overrides[get_redis] = mock_get_redis
 
-    # Мокаем Celery-задачу отправки email
-    from app.email_service import send_welcome_email
-    send_welcome_email.delay = lambda email: {"status": "sent", "to": email}
+    # Мокаем Celery-задачи отправки email
+    from app.email_service import send_order_confirmation_email, send_welcome_email
+
+    send_welcome_email.delay = lambda email, name="": {
+        "status": "sent",
+        "to": email,
+    }
+    send_order_confirmation_email.delay = lambda email, order_id, total: {
+        "status": "sent",
+        "to": email,
+        "order_id": order_id,
+    }
 
     # Переопределяем зависимость get_async_db чтобы использовать тестовую БД
     async def mock_get_async_db() -> AsyncGenerator[AsyncSession, None]:

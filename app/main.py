@@ -9,7 +9,7 @@ from loguru import logger
 
 logger.add(
     "info.log", 
-    format="Log: [{extra[log_id]}:{time} - {level} - {message}]", 
+    format="{time} - {level} - {message}", 
     level="INFO", 
     enqueue=True)
 
@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from app.database import Base, engine
 from app.redis_depends import close_redis
 from app.routers import cart, categories, orders, products, reviews, users
+from app.stock_sync import start_stock_sync_listener, stop_stock_sync_listener
 
 # Настройка event loop policy для Windows (Python 3.12+)
 if sys.platform == "win32":
@@ -122,14 +123,19 @@ async def root():
 async def startup():
     """
     Создаёт таблицы при запуске приложения.
+    Запускает фоновый слушатель синхронизации остатков.
     """
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+    start_stock_sync_listener()
 
 
 @app.on_event("shutdown")
 async def shutdown():
     """
     Закрывает соединение с Redis при остановке приложения.
+    Останавливает фоновый слушатель синхронизации остатков.
     """
+    stop_stock_sync_listener()
     await close_redis()

@@ -11,7 +11,9 @@ services:
       - redis
     volumes:
       - ./app:/app/app
-      - ./ecommerce.db:/app/ecommerce.db
+      - ./data:/app/data
+      - ./alembic:/app/alembic
+      - ./alembic.ini:/app/alembic.ini
 
   celery:
     build:
@@ -24,7 +26,24 @@ services:
       - redis
     volumes:
       - ./app:/app/app
-      - ./ecommerce.db:/app/ecommerce.db
+      - ./data:/app/data
+      - ./alembic:/app/alembic
+      - ./alembic.ini:/app/alembic.ini
+
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: celery -A app.celery_config.celery_app beat --loglevel=info
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    volumes:
+      - ./app:/app/app
+      - ./data:/app/data
+      - ./alembic:/app/alembic
+      - ./alembic.ini:/app/alembic.ini
 
   redis:
     image: redis:latest

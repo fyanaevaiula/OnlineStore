@@ -12,6 +12,7 @@ from app.auth import get_current_seller
 from app.cache import get_cached, set_cached
 from app.config import CACHE_TTL
 from app.db_depends import get_async_db
+from app.stock_sync import publish_stock_update
 from app.models.categories import Category as CategoryModel
 from app.models.products import Product as ProductModel
 from app.models.users import User as UserModel
@@ -385,6 +386,7 @@ async def update_product(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Category not found or inactive",
         )
+    old_stock = db_product.stock
     await db.execute(
         update(ProductModel)
         .where(ProductModel.id == product_id)
@@ -395,6 +397,10 @@ async def update_product(
         db_product.image_url = await save_product_image(image)
     await db.commit()
     await db.refresh(db_product)  # Для консистентности данных
+
+    # Публикация события об изменении остатков
+    if db_product.stock != old_stock:
+        publish_stock_update(product_id, old_stock, db_product.stock)
 
     # Инвалидация кэша продуктов
     await _invalidate_product_cache(redis_client, product_id=product_id)
