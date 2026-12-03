@@ -138,10 +138,6 @@ fastapi_ecommerce/
 │   ├── test_schemas.py              # Тесты Pydantic-моделей
 │   └── test_users.py                # Тесты пользователей
 │    
-├── nginx/
-│   ├── Dockerfile                   # Докерфайл для nginx
-│   └── fastapi_ecommerce.conf       # Конфиг для nginx
-│
 ├── .env.example                     # Пример переменных окружения
 ├── .dockerignore                    # Исключенные файлы и директории
 ├── Dockerfile                       # Докерфайл для разработки     
