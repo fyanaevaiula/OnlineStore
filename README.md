@@ -129,6 +129,9 @@ fastapi_ecommerce/
 │   ├── schemas.py                   # Pydantic схемы
 │   └── stock_sync.py                # Синхронизация остатков товаров
 │
+├── data/                           
+│   └── ecommerce.db                 # База данных SQLite
+│
 ├── media/                           # Медиа-файлы
 │   └── products/
 │       └── e3b7...
@@ -145,13 +148,11 @@ fastapi_ecommerce/
 │   ├── test_schemas.py              # Тесты Pydantic-моделей
 │   └── test_users.py                # Тесты пользователей
 │    
-├── .env.example                     # Пример переменных окружения
-├── .dockerignore                    # Исключенные файлы и директории
+├── .env                             # Пример переменных окружения
 ├── Dockerfile                       # Докерфайл для разработки     
-├── docker-compose.yml               # Для разработки
+├── docker-compose.yml               # Для контенеризации
 ├── README.md                        # README файл
 ├── alembic.ini                      # Файл инициализации для Alembic
-├── ecommerce.db                     # База данных SQLite
 ├── info.log                         # Лог-файл
 ├── pytest.ini                       # Настройки Pytest
 ├── ruff.toml                        # Настройки Ruff
@@ -181,7 +182,6 @@ docker compose exec web alembic upgrade head
 1. Клонируйте репозиторий:
    ```bash
    git clone https://github.com/
-   cd fastapi_ecommerce
    ```
 2. Создайте и активируйте виртуальное окружение:
   - Для Linux/Mac:
@@ -192,9 +192,9 @@ docker compose exec web alembic upgrade head
    ```bash
    pip install -r requirements.txt
    ```
-4. Создайте файл .env на основе .env.example и отредактируйте его:
+4. Создайте файл .env на основе .env и отредактируйте его:
    ```bash
-   cp .env.example .env
+   cp .env .env
    ```
    В .env измените DATABASE_URL и SECRET_KEY.
    Для создания своего `SECRET_KEY` надо выполнить:
